@@ -37,7 +37,7 @@ public with sharing class DMLOperations {
         acc.Name = 'CCAHWAccount ' + String.valueOf(Math.random());
         
         // Inserting the Account into the database
-        insert acc;
+        insert as user acc;
 
         // Returning the Id of the newly created Account
         return acc.Id;
@@ -53,7 +53,7 @@ public with sharing class DMLOperations {
         // Creating a new Account and setting the fields inline
         Account newAcc = new Account(Name = name, Industry = industry);
 
-        insert newAcc;
+        insert as user newAcc;
     }
 
     
@@ -76,7 +76,7 @@ public with sharing class DMLOperations {
         newContact.AccountId = accountId;
 
         // Inserting the Contact into the database
-        insert newContact;
+        insert as user newContact;
 
         // Returning the Id of the newly created Contact
         return newContact.Id;
@@ -92,13 +92,13 @@ public with sharing class DMLOperations {
     public static void updateContactLastName(Id contactId, String newLastName) {
         try {
         // Retrieving the Contact from the database
-        Contact contactToUpdate = [SELECT Id FROM Contact WHERE Id = :contactId];
+        Contact contactToUpdate = [SELECT Id FROM Contact WHERE Id = :contactId WITH USER_MODE];
 
         // Updating the Contact's last name
         contactToUpdate.LastName = newLastName;
 
         // Updating the Contact in the database
-        update contactToUpdate;
+        update as user contactToUpdate;
 
         } catch (QueryException qe) {
         // Thrown if the SOQL query returns zero rows (no Contact found for the given Id)
@@ -125,13 +125,13 @@ public with sharing class DMLOperations {
     public static void updateOpportunityStage(Id oppId, String newStage) {
          try {
         // Retrieving the Opportunity from the database
-            Opportunity oppToUpdate = [SELECT Id FROM Opportunity WHERE Id = :oppId];
+            Opportunity oppToUpdate = [SELECT Id FROM Opportunity WHERE Id = :oppId WITH USER_MODE];
 
         // Updating the Opportunity stage
             oppToUpdate.StageName = newStage;
 
         // Updating the Opportunity in the database
-            update oppToUpdate;
+            update as user oppToUpdate;
 
         } catch (QueryException qe) {
         // Thrown if the SOQL query returns zero rows (no Opportunity found for the given Id)
@@ -159,14 +159,14 @@ public with sharing class DMLOperations {
     public static void updateAccountFields(Id accountId, String newName, String newIndustry) {
         try {
         // Retrieving the Account from the database
-            Account accToUpdate = [SELECT Id FROM Account WHERE Id = :accountId];
+            Account accToUpdate = [SELECT Id FROM Account WHERE Id = :accountId WITH USER_MODE];
 
         // Updating the Account Name and Industry
             accToUpdate.Name = newName;
             accToUpdate.Industry = newIndustry;
 
         // Updating the Account in the database
-            update accToUpdate;
+            update as user accToUpdate;
 
         } catch (QueryException qe) {
         // Thrown if the SOQL query returns zero rows (no Account found for the given Id)
@@ -204,7 +204,7 @@ public with sharing class DMLOperations {
             }   
 
         // Upserting the opportunities List so that records are either updated or created
-            upsert opportunities;
+            upsert as user opportunities;
 
         } catch (DmlException de) {
         // Thrown if the upsert operation fails for one or more records
@@ -232,7 +232,7 @@ public with sharing class DMLOperations {
         Account acc;
         try{
             // Checking if Account with the given name exists, if not then it is created
-            List<Account> existingAccounts = [SELECT Id, Name FROM Account WHERE Name = :accountName LIMIT 1];
+            List<Account> existingAccounts = [SELECT Id, Name FROM Account WHERE Name = :accountName WITH USER_MODE LIMIT 1];
        
                 if (!existingAccounts.isEmpty()) {
                 // Account already exists
@@ -243,7 +243,7 @@ public with sharing class DMLOperations {
                 }
 
             // Upserting the Account
-            upsert acc;
+            upsert as user acc;
         } catch (Exception e) {
         System.debug('Failed to find or create Account: ' + e.getMessage());
         return;
@@ -257,6 +257,7 @@ public with sharing class DMLOperations {
                 SELECT Id, Name
                 FROM Opportunity
                 WHERE AccountId = :acc.Id AND Name IN :oppNames
+                WITH USER_MODE
             ]) {
                 existingOppsByName.put(existingOpp.Name, existingOpp);
             }
@@ -287,7 +288,7 @@ public with sharing class DMLOperations {
             }
 
             // Upserting the opportunities List so that records are either updated or created
-            upsert oppsToUpsert;
+            upsert as user oppsToUpsert;
         } catch (Exception e){
             System.debug('Failed to upsert Opportunities: ' + e.getMessage());
         }
@@ -305,7 +306,7 @@ public with sharing class DMLOperations {
         Account acc;
         try{
 		    // Querying for the Account
-		    List<Account> accountsList = [SELECT Id FROM Account WHERE Name = :accountName LIMIT 1];
+		    List<Account> accountsList = [SELECT Id FROM Account WHERE Name = :accountName WITH USER_MODE LIMIT 1];
 
 		    // if Account with same name exists, updating the description for the existing Account
             if(!accountsList.isEmpty()){
@@ -318,7 +319,7 @@ public with sharing class DMLOperations {
                 acc.Description = 'New Account';
             }
 
-            upsert acc;
+            upsert as user acc;
 		    return acc;
         } catch (QueryException qe){
             System.debug('Error while querying Accounts: ' + qe.getMessage());
@@ -361,7 +362,7 @@ public with sharing class DMLOperations {
                 Boolean alreadyAssociated = false;
                 if (con.Id != null) {
                     alreadyAssociated = ![
-                    SELECT Id FROM Contact WHERE Id = :con.Id AND AccountId = :acc.Id
+                    SELECT Id FROM Contact WHERE Id = :con.Id AND AccountId = :acc.Id WITH USER_MODE
                     ].isEmpty();
                 }   
 
@@ -375,7 +376,7 @@ public with sharing class DMLOperations {
             }
 
             // Upserting only the Contacts that actually changed (new, or newly linked)
-            upsert contactsNeedingUpsert;
+            upsert as user contactsNeedingUpsert;
         } catch (QueryException qe){
             System.debug('Error while querying in upsertAccountsWithContacts: ' + qe.getMessage());
             return;
@@ -409,10 +410,10 @@ public with sharing class DMLOperations {
             }
 
             // Inserting the Leads
-            insert leadsToInsert;
+            insert as user leadsToInsert;
 
             // Deleting the Leads
-            delete leadsToInsert;
+            delete as user leadsToInsert;
 
         } catch (DmlException de) {
             // Thrown if either the insert or delete DML operation fails
@@ -440,7 +441,7 @@ public with sharing class DMLOperations {
         }
 
         // Checking if Account Id exists
-        List<Account> matchingAccounts = [SELECT Id FROM Account WHERE Id = :accountId LIMIT 1];
+        List<Account> matchingAccounts = [SELECT Id FROM Account WHERE Id = :accountId WITH USER_MODE LIMIT 1];
         if (matchingAccounts.isEmpty()) {
             System.debug('No Account found for Id: ' + accountId);
             return;
@@ -455,8 +456,8 @@ public with sharing class DMLOperations {
                 casesToInsert.add(newCase);
             }
 
-            insert casesToInsert;
-            delete casesToInsert;
+            insert as user casesToInsert;
+            delete as user casesToInsert;
 
         } catch (DmlException de) {
             System.debug('Error while inserting or deleting Cases: ' + de.getMessage());
