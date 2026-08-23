@@ -17,7 +17,7 @@
  * The methods within this class serve as practical examples of different DML operations,
  * allowing developers to learn through practice and examples.
  *
- * @author Your Name
+ * @author Neha Mansinghka
  */
 
 
@@ -30,14 +30,17 @@ public with sharing class DMLOperations {
      * @return The Id of the newly created Account.
      */
     public static Id insertNewAccount() {
-        // Create a new Account instance
+        // Creating a new Account instance
+        Account acc = new Account();
 
-        // Set some fields on the Account
+        //Using a random number to keep the Account Name unique
+        acc.Name = 'CCAHWAccount ' + String.valueOf(Math.random());
+        
+        // Inserting the Account into the database
+        insert as user acc;
 
-        // Insert the Account into the database
-
-        // Return the Id of the newly created Account
-        return null;
+        // Returning the Id of the newly created Account
+        return acc.Id;
     }
 
     /**
@@ -47,9 +50,10 @@ public with sharing class DMLOperations {
      * @param industry The industry of the account to be created.
      */
     public static void createAccount(String name, String industry) {
-        // Create a new Account and set the fields inline
+        // Creating a new Account and setting the fields inline
+        Account newAcc = new Account(Name = name, Industry = industry);
 
-        // Insert the Account
+        insert as user newAcc;
     }
 
     
@@ -60,15 +64,22 @@ public with sharing class DMLOperations {
      * @return The Id of the newly created Contact.
      */
     public static Id insertNewContact(Id accountId) {
-        // Create a new Contact instance
+        // Creating a new Contact instance
+        Contact newContact = new Contact();
 
-        // Set some fields on the Contact
-        // Set the AccountId field to the given accountId
+        // Setting some fields on the Contact
+        newContact.FirstName = 'Test';
+        newContact.LastName = 'Contact';
+        newContact.Email = 'testcontact@example.com';
+        newContact.Phone = '555-123-4567';
+        // Setting the AccountId field to the given accountId
+        newContact.AccountId = accountId;
 
-        // Insert the Contact into the database
+        // Inserting the Contact into the database
+        insert as user newContact;
 
-        // Return the Id of the newly created Contact
-        return null;
+        // Returning the Id of the newly created Contact
+        return newContact.Id;
     }
 
     /**
@@ -79,12 +90,29 @@ public with sharing class DMLOperations {
      * @param newLastName The new last name for the Contact.
      */
     public static void updateContactLastName(Id contactId, String newLastName) {
-        // Retrieve the Contact from the database
-        // [SELECT Id FROM Contact WHERE Id = :contactId]
+        //try {
+        // Retrieving the Contact from the database
+        Contact contactToUpdate = [SELECT Id FROM Contact WHERE Id = :contactId WITH USER_MODE];
 
-        // Update the Contact's last name
+        // Updating the Contact's last name
+        contactToUpdate.LastName = newLastName;
 
-        // Update the Contact in the database
+        // Updating the Contact in the database
+        update as user contactToUpdate;
+
+        //} catch (QueryException qe) {
+        // Thrown if the SOQL query returns zero rows (no Contact found for the given Id)
+        // or more than one row (shouldn't happen when querying by Id)
+            //System.debug('Failed to retrieve the Contact with Id: ' + contactId + '. Error: ' + qe.getMessage());
+
+        //} catch (DmlException de) {
+        // Thrown if the update DML operation fails
+            //System.debug('Failed to update Contact with Id: ' + contactId + '. Error: ' + de.getMessage());
+
+        //} catch (Exception e) {
+        // Catch all for any other unexpected exception
+            //System.debug('Unexpected error updating Contact with Id: ' + contactId + '. Error: ' + e.getMessage());
+        //}
     }
 
     /**
@@ -95,12 +123,29 @@ public with sharing class DMLOperations {
      * @param newStage The new stage for the Opportunity.
      */
     public static void updateOpportunityStage(Id oppId, String newStage) {
-        // Retrieve the Opportunity from the database
-        // [SELECT Id FROM Opportunity WHERE Id = :oppId]
+         //try {
+        // Retrieving the Opportunity from the database
+            Opportunity oppToUpdate = [SELECT Id FROM Opportunity WHERE Id = :oppId WITH USER_MODE];
 
-        // Update the Opportunity's stage
+        // Updating the Opportunity stage
+            oppToUpdate.StageName = newStage;
 
-        // Update the Opportunity in the database
+        // Updating the Opportunity in the database
+            update as user oppToUpdate;
+
+        //} catch (QueryException qe) {
+        // Thrown if the SOQL query returns zero rows (no Opportunity found for the given Id)
+        // or more than one row (shouldn't happen when querying by Id)
+            //System.debug('Failed to retrieve the Opportunity with Id: ' + oppId + '. Error: ' + qe.getMessage());
+
+        //} catch (DmlException de) {
+        // Thrown if the update DML operation fails
+            //System.debug('Failed to update Opportunity with Id: ' + oppId + '. Error: ' + de.getMessage());
+
+        //} catch (Exception e) {
+        // Catch all for any other unexpected exception
+            //System.debug('Unexpected error updating Opportunity with Id: ' + oppId + '. Error: ' + e.getMessage());
+        //}
     }
 
     /**
@@ -112,10 +157,30 @@ public with sharing class DMLOperations {
      * @param newIndustry The new industry for the account.
      */
     public static void updateAccountFields(Id accountId, String newName, String newIndustry) {
-        // Query the account
-        // [SELECT Id FROM Account WHERE Id = :accountId]
+        //try {
+        // Retrieving the Account from the database
+            Account accToUpdate = [SELECT Id FROM Account WHERE Id = :accountId WITH USER_MODE];
 
-        // Update the Account with the given Id with the new name and industry
+        // Updating the Account Name and Industry
+            accToUpdate.Name = newName;
+            accToUpdate.Industry = newIndustry;
+
+        // Updating the Account in the database
+            update as user accToUpdate;
+
+        //} catch (QueryException qe) {
+        // Thrown if the SOQL query returns zero rows (no Account found for the given Id)
+        // or more than one row (shouldn't happen when querying by Id)
+            //System.debug('Failed to retrieve the Account with Id: ' + accountId + '. Error: ' + qe.getMessage());
+
+        //} catch (DmlException de) {
+        // Thrown if the update DML operation fails
+            //System.debug('Failed to update Account with Id: ' + accountId + '. Error: ' + de.getMessage());
+
+        //} catch (Exception e) {
+        // Catch all for any other unexpected exception
+            //System.debug('Unexpected error updating Account with Id: ' + accountId + '. Error: ' + e.getMessage());
+        //}
     }
 
 
@@ -128,11 +193,29 @@ public with sharing class DMLOperations {
      * @param list of Opportunities to be changed then upserted.
      */
     public static void upsertOpportunityList(List<Opportunity> opportunities) {
-        // Loop through each Opportunity in the list
-            // Set the Opportunity's Stage to Qualification
-            // Set the Opportunity's Close Date to 3 months from today
-            // Set the Opportunity's Amount to 50000
-        // Upsert the opportunities List so that records are either updated or created
+        //try {
+        // Looping through each Opportunity in the list
+            for (Opportunity opp : opportunities) {
+            // Updating the Opportunity fields
+                opp.StageName = 'Qualification';
+            // Setting the Opportunity's Close Date to 3 months from today
+                opp.CloseDate = Date.today().addMonths(3);
+                opp.Amount = 50000;
+            }   
+
+        // Upserting the opportunities List so that records are either updated or created
+            upsert as user opportunities;
+
+        //} catch (DmlException de) {
+        // Thrown if the upsert operation fails for one or more records
+        // (e.g., invalid picklist value, missing required field like Opportunity Name,
+        // or a validation rule/trigger error)
+            //System.debug('Failed to upsert Opportunities. Error: ' + de.getMessage());
+
+        //} catch (Exception e) {
+        // Catch-all for any other unexpected exception
+            //System.debug('Unexpected error upserting Opportunities. Error: ' + e.getMessage());
+        //}
     }
 
     /**
@@ -146,9 +229,69 @@ public with sharing class DMLOperations {
      * @param oppNames The list of Opportunity names.
      */
     public static void upsertOpportunities(String accountName, List<String> oppNames) {
-        // Loop through each Opportunity name
-            // Create an Opportunity with the given name
-            // Add the Opportunity to the list
+        Account acc;
+        //try{
+            // Checking if Account with the given name exists, if not then it is created
+            List<Account> existingAccounts = [SELECT Id, Name FROM Account WHERE Name = :accountName WITH USER_MODE LIMIT 1];
+       
+                if (!existingAccounts.isEmpty()) {
+                // Account already exists
+                    acc = existingAccounts[0];
+                } else {
+                // Account doesn't exist yet, creating a new one (without inserting yet)
+                    acc = new Account(Name = accountName);
+                }
+
+            // Upserting the Account
+            upsert as user acc;
+        //} catch (Exception e) {
+        //System.debug('Failed to find or create Account: ' + e.getMessage());
+        //return;
+        //}
+
+        // Finding existing Opportunities associated to this Account that match the given names
+        // and adding them to a Map
+        Map<String, Opportunity> existingOppsByName = new Map<String, Opportunity>();
+        //try{
+            for (Opportunity existingOpp : [
+                SELECT Id, Name
+                FROM Opportunity
+                WHERE AccountId = :acc.Id AND Name IN :oppNames
+                WITH USER_MODE
+            ]) {
+                existingOppsByName.put(existingOpp.Name, existingOpp);
+            }
+
+            // Building the list of Opportunities to upsert
+            List<Opportunity> oppsToUpsert = new List<Opportunity>();
+
+            // Looping through each Opportunity name
+            for (String oppName : oppNames) {
+                Opportunity opp;
+
+                if (existingOppsByName.containsKey(oppName)) {
+                    // Opportunity with this name already exists under this Account
+                    opp = existingOppsByName.get(oppName);
+                } else {
+                    // Creating a new Opportunity with the given name and associating it to the given Account
+                    opp = new Opportunity();
+                    opp.Name = oppName;
+                    opp.StageName = 'Prospecting';
+                    opp.CloseDate = Date.today().addMonths(1);
+                }
+                // Associating the existing or new Opportunity with the given Account
+                opp.AccountId = acc.Id;
+
+                // Adding the Opportunity to the upsert list
+                oppsToUpsert.add(opp);
+
+            }
+
+            // Upserting the opportunities List so that records are either updated or created
+            upsert as user oppsToUpsert;
+        //} catch (Exception e){
+            //System.debug('Failed to upsert Opportunities: ' + e.getMessage());
+        //}
     }
     
     /**
@@ -160,15 +303,34 @@ public with sharing class DMLOperations {
 	 * @return The Account that was upserted.
 	 */
 	public static Account upsertAccount(String accountName) {
-		// Query for the Account
-		List<Account> accounts = [SELECT Id FROM Account WHERE Name = :accountName];
+        Account acc;
+        //try{
+		    // Querying for the Account
+		    List<Account> accountsList = [SELECT Id FROM Account WHERE Name = :accountName WITH USER_MODE LIMIT 1];
 
-		// if the Account exists, update the description
+		    // if Account with same name exists, updating the description for the existing Account
+            if(!accountsList.isEmpty()){
+                    acc = accountsList[0];
+                    acc.Description = 'Updated Account';
+            } else {
+                // else creating a new Account
+                acc = new Account();
+                acc.Name = accountName;
+                acc.Description = 'New Account';
+            }
 
-		// otherwise, create a new Account and set the description
-
-		// Upsert the Account
-		return null;
+            upsert as user acc;
+		    return acc;
+        //} catch (QueryException qe){
+            //System.debug('Error while querying Accounts: ' + qe.getMessage());
+            //return null;
+        //} catch (DmlException de){
+            //System.debug('Error while upserting Account: ' + de.getMessage());
+            //return null;
+        //} catch (Exception e){
+            //System.debug('Error while finding and upserting Account: ' + e.getMessage());
+            //return null;
+        //}
 	}
 
     /**
@@ -181,15 +343,59 @@ public with sharing class DMLOperations {
 	 * @param contactsToUpsert List of Contacts to be upserted and linked to accounts.
 	 */
 	public static void upsertAccountsWithContacts(List<Contact> contactsToUpsert) {
-		// Loop through each Contact
+        //List<Contact> contactsNeedingUpsert = new List<Contact>();
+        // Collecting unique last names up front — avoids calling upsertAccount()
+        // more times than necessary
+        Set<String> uniqueLastNames = new Set<String>();
+        for (Contact con : contactsToUpsert) {
+            if (String.isNotBlank(con.LastName)) {
+                uniqueLastNames.add(con.LastName);
+            }
+        }
 
-		// Extract the Account Name from Contact's LastName
+        //Calling the existing upsertAccount() method once per unique name, building a lookup map of
+        //contact last name and account
+        Map<String, Account> accountsByName = new Map<String, Account>();
+        for (String lastName : uniqueLastNames) {
+            Account acc = upsertAccount(lastName);
+            if (acc != null) {
+                accountsByName.put(lastName, acc);
+            }
+        }
 
-		// Get the account based on the name or create one if it doesn't exist
+        //Getting all the unique Contact Ids to find existing contact account links
+        //Putting the existing contact account links in a map
+        Set<Id> existingContactIds = new Set<Id>();
+        for (Contact con : contactsToUpsert) {
+            if (con.Id != null) existingContactIds.add(con.Id);
+        }
+        Map<Id, Id> currentAccountIdByContactId = new Map<Id, Id>();
+        if (!existingContactIds.isEmpty()) {
+            for (Contact c : [
+                SELECT Id, AccountId FROM Contact
+                WHERE Id IN :existingContactIds WITH USER_MODE
+            ]) {
+            currentAccountIdByContactId.put(c.Id, c.AccountId);
+            }
+        }
 
-		// Link the Contact to its Account using the Account Id
+        //Getting the account with the same name as the contact last name for each contact
+        //Checking if the account with the same name as the contact last name linked to that contact - if yes then continue
+        //else link the account to the contact. Add such contacts to a list for upsert later
+        List<Contact> contactsNeedingUpsert = new List<Contact>();
+        for (Contact con : contactsToUpsert) {
+            Account acc = accountsByName.get(con.LastName);
+            if (acc == null) continue; // upsertAccount() failed/returned null for this name
 
-		// Upsert the Contacts
+            Id currentAccountId = currentAccountIdByContactId.get(con.Id);
+            if (currentAccountId == acc.Id) continue; // this contact already correctly linked to an account
+
+            con.AccountId = acc.Id;
+            contactsNeedingUpsert.add(con);
+        }
+            // Upserting only the Contacts that actually changed (newly linked)
+            upsert as user contactsNeedingUpsert;
+
 	}
 
     /**
@@ -198,11 +404,34 @@ public with sharing class DMLOperations {
      * @param leadNames The list of Lead names to be inserted.
      */
     public static void insertAndDeleteLeads(List<String> leadNames) {
-        // Loop through each Lead name
+        List<Lead> leadsToInsert = new List<Lead>();
 
-        // Insert the Leads
+        //try {
+            // Looping through each Lead name
+            for (String leadName : leadNames) {
+                // Creating a new Lead with the given name
+                Lead newLead = new Lead();
+                newLead.LastName = leadName;
+                newLead.Company = leadName;
 
-        // Delete the Leads
+                leadsToInsert.add(newLead);
+            }
+
+            // Inserting the Leads
+            insert as user leadsToInsert;
+
+            // Deleting the Leads
+            delete as user leadsToInsert;
+
+        //} catch (DmlException de) {
+            // Thrown if either the insert or delete DML operation fails
+            //System.debug('Error while inserting/deleting Leads: ' + de.getMessage());
+
+        //} catch (Exception e) {
+            // Catch-all for any other unexpected exception
+            // (e.g., leadNames being null, causing a failure in the for loop)
+            //System.debug('Unexpected error in insertAndDeleteLeads: ' + e.getMessage());
+        //}
     }
 
 
@@ -213,8 +442,37 @@ public with sharing class DMLOperations {
      * @param numOfCases The number of cases to create.
      */
     public static void createAndDeleteCases(String accountId, Integer numOfCases) {
-        // Insert the cases
+        // Checking if Account Id is null/blank
+        if (String.isBlank(accountId)) {
+            //System.debug('accountId is null or blank.');
+            return;
+        }
 
-        // Delete the cases
+        // Checking if Account Id exists
+        List<Account> matchingAccounts = [SELECT Id FROM Account WHERE Id = :accountId WITH USER_MODE LIMIT 1];
+        if (matchingAccounts.isEmpty()) {
+            //System.debug('No Account found for Id: ' + accountId);
+            return;
+        }
+
+        List<Case> casesToInsert = new List<Case>();
+
+        //try {
+            for (Integer i = 0; i < numOfCases; i++) {
+                Case newCase = new Case();
+                newCase.AccountId = accountId;
+                casesToInsert.add(newCase);
+            }
+
+            insert as user casesToInsert;
+            delete as user casesToInsert;
+
+        //} catch (DmlException de) {
+            //System.debug('Error while inserting or deleting Cases: ' + de.getMessage());
+
+        //} catch (Exception e) {
+            //System.debug('Unexpected error in createAndDeleteCases: ' + e.getMessage());
+        //}
+
     }
 }
