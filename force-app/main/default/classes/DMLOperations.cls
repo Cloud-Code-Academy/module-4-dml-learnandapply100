@@ -343,50 +343,58 @@ public with sharing class DMLOperations {
 	 * @param contactsToUpsert List of Contacts to be upserted and linked to accounts.
 	 */
 	public static void upsertAccountsWithContacts(List<Contact> contactsToUpsert) {
-        List<Contact> contactsNeedingUpsert = new List<Contact>();
-        //try{
-		    // Looping through each Contact
-            for (Contact con : contactsToUpsert) {
-                // Getting Contact's LastName
-                String accountName = con.LastName;
-                // Getting the account based on the name or creating one if it doesn't exist
-                Account acc = upsertAccount(accountName);
-
-                // Error handling in case upsertAccount() returns null, if it internally caught an exception
-                if (acc == null) {
-                    System.debug('Skipping Contact ' + con.LastName + ' — could not find or create Account for it. Check exception for upsertAccount method');
-                    continue;
-                }
-
-                // Checking if this Contact is already associated with this Account
-                Boolean alreadyAssociated = false;
-                if (con.Id != null) {
-                    alreadyAssociated = ![
-                    SELECT Id FROM Contact WHERE Id = :con.Id AND AccountId = :acc.Id WITH USER_MODE
-                    ].isEmpty();
-                }   
-
-                if (alreadyAssociated) {
-                    // If already linked to the Account, skipping DML for it, no upsert needed
-                    continue;
-                }
-                // Not yet linked to the Account (or new). Linking it and adding it for upsert
-                con.AccountId = acc.Id;
-                contactsNeedingUpsert.add(con);
+        //List<Contact> contactsNeedingUpsert = new List<Contact>();
+        // Collecting unique last names up front — avoids calling upsertAccount()
+        // more times than necessary
+        Set<String> uniqueLastNames = new Set<String>();
+        for (Contact con : contactsToUpsert) {
+            if (String.isNotBlank(con.LastName)) {
+                uniqueLastNames.add(con.LastName);
             }
+        }
 
-            // Upserting only the Contacts that actually changed (new, or newly linked)
+        //Calling the existing upsertAccount() method once per unique name, building a lookup map of
+        //contact last name and account
+        Map<String, Account> accountsByName = new Map<String, Account>();
+        for (String lastName : uniqueLastNames) {
+            Account acc = upsertAccount(lastName);
+            if (acc != null) {
+                accountsByName.put(lastName, acc);
+            }
+        }
+
+        //Getting all the unique Contact Ids to find existing contact account links
+        //Putting the existing contact account links in a map
+        Set<Id> existingContactIds = new Set<Id>();
+        for (Contact con : contactsToUpsert) {
+            if (con.Id != null) existingContactIds.add(con.Id);
+        }
+        Map<Id, Id> currentAccountIdByContactId = new Map<Id, Id>();
+        if (!existingContactIds.isEmpty()) {
+            for (Contact c : [
+                SELECT Id, AccountId FROM Contact
+                WHERE Id IN :existingContactIds WITH USER_MODE
+            ]) {
+            currentAccountIdByContactId.put(c.Id, c.AccountId);
+            }
+        }
+
+        //Getting the account with the same name as the contact last name for each contact
+        //Checking if the account with the same name as the contact last name linked to that contact - if yes then continue
+        //else link the account to the contact. Add such contacts to a list for upsert later
+        List<Contact> contactsNeedingUpsert = new List<Contact>();
+        for (Contact con : contactsToUpsert) {
+            Account acc = accountsByName.get(con.LastName);
+            if (acc == null) continue; // upsertAccount() failed/returned null for this name
+
+            Id currentAccountId = currentAccountIdByContactId.get(con.Id);
+            if (currentAccountId == acc.Id) continue; // this contact already correctly linked to an account
+
+            con.AccountId = acc.Id;
+            contactsNeedingUpsert.add(con);
+        }
+            // Upserting only the Contacts that actually changed (newly linked)
             upsert as user contactsNeedingUpsert;
-        //} catch (QueryException qe){
-            //System.debug('Error while querying in upsertAccountsWithContacts: ' + qe.getMessage());
-            //return;
-        //} catch (DmlException de){
-            //System.debug('Error while upserting in upsertAccountsWithContacts: ' + de.getMessage());
-            //return;
-        //} catch (Exception e){
-            //System.debug('Error in upsertAccountsWithContacts:: ' + e.getMessage());
-            //return;
-        //}
 
 	}
 
@@ -436,14 +444,14 @@ public with sharing class DMLOperations {
     public static void createAndDeleteCases(String accountId, Integer numOfCases) {
         // Checking if Account Id is null/blank
         if (String.isBlank(accountId)) {
-            System.debug('accountId is null or blank.');
+            //System.debug('accountId is null or blank.');
             return;
         }
 
         // Checking if Account Id exists
         List<Account> matchingAccounts = [SELECT Id FROM Account WHERE Id = :accountId WITH USER_MODE LIMIT 1];
         if (matchingAccounts.isEmpty()) {
-            System.debug('No Account found for Id: ' + accountId);
+            //System.debug('No Account found for Id: ' + accountId);
             return;
         }
 
