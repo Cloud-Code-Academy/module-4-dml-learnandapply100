@@ -90,7 +90,7 @@ public with sharing class DMLOperations {
      * @param newLastName The new last name for the Contact.
      */
     public static void updateContactLastName(Id contactId, String newLastName) {
-        try {
+        //try {
         // Retrieving the Contact from the database
         Contact contactToUpdate = [SELECT Id FROM Contact WHERE Id = :contactId WITH USER_MODE];
 
@@ -100,19 +100,19 @@ public with sharing class DMLOperations {
         // Updating the Contact in the database
         update as user contactToUpdate;
 
-        } catch (QueryException qe) {
+        //} catch (QueryException qe) {
         // Thrown if the SOQL query returns zero rows (no Contact found for the given Id)
         // or more than one row (shouldn't happen when querying by Id)
-            System.debug('Failed to retrieve the Contact with Id: ' + contactId + '. Error: ' + qe.getMessage());
+            //System.debug('Failed to retrieve the Contact with Id: ' + contactId + '. Error: ' + qe.getMessage());
 
-        } catch (DmlException de) {
+        //} catch (DmlException de) {
         // Thrown if the update DML operation fails
-            System.debug('Failed to update Contact with Id: ' + contactId + '. Error: ' + de.getMessage());
+            //System.debug('Failed to update Contact with Id: ' + contactId + '. Error: ' + de.getMessage());
 
-        } catch (Exception e) {
+        //} catch (Exception e) {
         // Catch all for any other unexpected exception
-            System.debug('Unexpected error updating Contact with Id: ' + contactId + '. Error: ' + e.getMessage());
-        }
+            //System.debug('Unexpected error updating Contact with Id: ' + contactId + '. Error: ' + e.getMessage());
+        //}
     }
 
     /**
@@ -123,7 +123,7 @@ public with sharing class DMLOperations {
      * @param newStage The new stage for the Opportunity.
      */
     public static void updateOpportunityStage(Id oppId, String newStage) {
-         try {
+         //try {
         // Retrieving the Opportunity from the database
             Opportunity oppToUpdate = [SELECT Id FROM Opportunity WHERE Id = :oppId WITH USER_MODE];
 
@@ -133,19 +133,19 @@ public with sharing class DMLOperations {
         // Updating the Opportunity in the database
             update as user oppToUpdate;
 
-        } catch (QueryException qe) {
+        //} catch (QueryException qe) {
         // Thrown if the SOQL query returns zero rows (no Opportunity found for the given Id)
         // or more than one row (shouldn't happen when querying by Id)
-            System.debug('Failed to retrieve the Opportunity with Id: ' + oppId + '. Error: ' + qe.getMessage());
+            //System.debug('Failed to retrieve the Opportunity with Id: ' + oppId + '. Error: ' + qe.getMessage());
 
-        } catch (DmlException de) {
+        //} catch (DmlException de) {
         // Thrown if the update DML operation fails
-            System.debug('Failed to update Opportunity with Id: ' + oppId + '. Error: ' + de.getMessage());
+            //System.debug('Failed to update Opportunity with Id: ' + oppId + '. Error: ' + de.getMessage());
 
-        } catch (Exception e) {
+        //} catch (Exception e) {
         // Catch all for any other unexpected exception
-            System.debug('Unexpected error updating Opportunity with Id: ' + oppId + '. Error: ' + e.getMessage());
-        }
+            //System.debug('Unexpected error updating Opportunity with Id: ' + oppId + '. Error: ' + e.getMessage());
+        //}
     }
 
     /**
@@ -157,7 +157,7 @@ public with sharing class DMLOperations {
      * @param newIndustry The new industry for the account.
      */
     public static void updateAccountFields(Id accountId, String newName, String newIndustry) {
-        try {
+        //try {
         // Retrieving the Account from the database
             Account accToUpdate = [SELECT Id FROM Account WHERE Id = :accountId WITH USER_MODE];
 
@@ -168,19 +168,19 @@ public with sharing class DMLOperations {
         // Updating the Account in the database
             update as user accToUpdate;
 
-        } catch (QueryException qe) {
+        //} catch (QueryException qe) {
         // Thrown if the SOQL query returns zero rows (no Account found for the given Id)
         // or more than one row (shouldn't happen when querying by Id)
-            System.debug('Failed to retrieve the Account with Id: ' + accountId + '. Error: ' + qe.getMessage());
+            //System.debug('Failed to retrieve the Account with Id: ' + accountId + '. Error: ' + qe.getMessage());
 
-        } catch (DmlException de) {
+        //} catch (DmlException de) {
         // Thrown if the update DML operation fails
-            System.debug('Failed to update Account with Id: ' + accountId + '. Error: ' + de.getMessage());
+            //System.debug('Failed to update Account with Id: ' + accountId + '. Error: ' + de.getMessage());
 
-        } catch (Exception e) {
+        //} catch (Exception e) {
         // Catch all for any other unexpected exception
-            System.debug('Unexpected error updating Account with Id: ' + accountId + '. Error: ' + e.getMessage());
-        }
+            //System.debug('Unexpected error updating Account with Id: ' + accountId + '. Error: ' + e.getMessage());
+        //}
     }
 
 
@@ -193,7 +193,7 @@ public with sharing class DMLOperations {
      * @param list of Opportunities to be changed then upserted.
      */
     public static void upsertOpportunityList(List<Opportunity> opportunities) {
-        try {
+        //try {
         // Looping through each Opportunity in the list
             for (Opportunity opp : opportunities) {
             // Updating the Opportunity fields
@@ -206,16 +206,16 @@ public with sharing class DMLOperations {
         // Upserting the opportunities List so that records are either updated or created
             upsert as user opportunities;
 
-        } catch (DmlException de) {
+        //} catch (DmlException de) {
         // Thrown if the upsert operation fails for one or more records
         // (e.g., invalid picklist value, missing required field like Opportunity Name,
         // or a validation rule/trigger error)
-            System.debug('Failed to upsert Opportunities. Error: ' + de.getMessage());
+            //System.debug('Failed to upsert Opportunities. Error: ' + de.getMessage());
 
-        } catch (Exception e) {
+        //} catch (Exception e) {
         // Catch-all for any other unexpected exception
-            System.debug('Unexpected error upserting Opportunities. Error: ' + e.getMessage());
-        }
+            //System.debug('Unexpected error upserting Opportunities. Error: ' + e.getMessage());
+        //}
     }
 
     /**
@@ -230,7 +230,7 @@ public with sharing class DMLOperations {
      */
     public static void upsertOpportunities(String accountName, List<String> oppNames) {
         Account acc;
-        try{
+        //try{
             // Checking if Account with the given name exists, if not then it is created
             List<Account> existingAccounts = [SELECT Id, Name FROM Account WHERE Name = :accountName WITH USER_MODE LIMIT 1];
        
@@ -244,15 +244,15 @@ public with sharing class DMLOperations {
 
             // Upserting the Account
             upsert as user acc;
-        } catch (Exception e) {
-        System.debug('Failed to find or create Account: ' + e.getMessage());
-        return;
-        }
+        //} catch (Exception e) {
+        //System.debug('Failed to find or create Account: ' + e.getMessage());
+        //return;
+        //}
 
         // Finding existing Opportunities associated to this Account that match the given names
         // and adding them to a Map
         Map<String, Opportunity> existingOppsByName = new Map<String, Opportunity>();
-        try{
+        //try{
             for (Opportunity existingOpp : [
                 SELECT Id, Name
                 FROM Opportunity
@@ -289,9 +289,9 @@ public with sharing class DMLOperations {
 
             // Upserting the opportunities List so that records are either updated or created
             upsert as user oppsToUpsert;
-        } catch (Exception e){
-            System.debug('Failed to upsert Opportunities: ' + e.getMessage());
-        }
+        //} catch (Exception e){
+            //System.debug('Failed to upsert Opportunities: ' + e.getMessage());
+        //}
     }
     
     /**
@@ -304,7 +304,7 @@ public with sharing class DMLOperations {
 	 */
 	public static Account upsertAccount(String accountName) {
         Account acc;
-        try{
+        //try{
 		    // Querying for the Account
 		    List<Account> accountsList = [SELECT Id FROM Account WHERE Name = :accountName WITH USER_MODE LIMIT 1];
 
@@ -321,16 +321,16 @@ public with sharing class DMLOperations {
 
             upsert as user acc;
 		    return acc;
-        } catch (QueryException qe){
-            System.debug('Error while querying Accounts: ' + qe.getMessage());
-            return null;
-        } catch (DmlException de){
-            System.debug('Error while upserting Account: ' + de.getMessage());
-            return null;
-        } catch (Exception e){
-            System.debug('Error while finding and upserting Account: ' + e.getMessage());
-            return null;
-        }
+        //} catch (QueryException qe){
+            //System.debug('Error while querying Accounts: ' + qe.getMessage());
+            //return null;
+        //} catch (DmlException de){
+            //System.debug('Error while upserting Account: ' + de.getMessage());
+            //return null;
+        //} catch (Exception e){
+            //System.debug('Error while finding and upserting Account: ' + e.getMessage());
+            //return null;
+        //}
 	}
 
     /**
@@ -344,7 +344,7 @@ public with sharing class DMLOperations {
 	 */
 	public static void upsertAccountsWithContacts(List<Contact> contactsToUpsert) {
         List<Contact> contactsNeedingUpsert = new List<Contact>();
-        try{
+        //try{
 		    // Looping through each Contact
             for (Contact con : contactsToUpsert) {
                 // Getting Contact's LastName
@@ -377,16 +377,16 @@ public with sharing class DMLOperations {
 
             // Upserting only the Contacts that actually changed (new, or newly linked)
             upsert as user contactsNeedingUpsert;
-        } catch (QueryException qe){
-            System.debug('Error while querying in upsertAccountsWithContacts: ' + qe.getMessage());
-            return;
-        } catch (DmlException de){
-            System.debug('Error while upserting in upsertAccountsWithContacts: ' + de.getMessage());
-            return;
-        } catch (Exception e){
-            System.debug('Error in upsertAccountsWithContacts:: ' + e.getMessage());
-            return;
-        }
+        //} catch (QueryException qe){
+            //System.debug('Error while querying in upsertAccountsWithContacts: ' + qe.getMessage());
+            //return;
+        //} catch (DmlException de){
+            //System.debug('Error while upserting in upsertAccountsWithContacts: ' + de.getMessage());
+            //return;
+        //} catch (Exception e){
+            //System.debug('Error in upsertAccountsWithContacts:: ' + e.getMessage());
+            //return;
+        //}
 
 	}
 
@@ -398,7 +398,7 @@ public with sharing class DMLOperations {
     public static void insertAndDeleteLeads(List<String> leadNames) {
         List<Lead> leadsToInsert = new List<Lead>();
 
-        try {
+        //try {
             // Looping through each Lead name
             for (String leadName : leadNames) {
                 // Creating a new Lead with the given name
@@ -415,15 +415,15 @@ public with sharing class DMLOperations {
             // Deleting the Leads
             delete as user leadsToInsert;
 
-        } catch (DmlException de) {
+        //} catch (DmlException de) {
             // Thrown if either the insert or delete DML operation fails
-            System.debug('Error while inserting/deleting Leads: ' + de.getMessage());
+            //System.debug('Error while inserting/deleting Leads: ' + de.getMessage());
 
-        } catch (Exception e) {
+        //} catch (Exception e) {
             // Catch-all for any other unexpected exception
             // (e.g., leadNames being null, causing a failure in the for loop)
-            System.debug('Unexpected error in insertAndDeleteLeads: ' + e.getMessage());
-        }
+            //System.debug('Unexpected error in insertAndDeleteLeads: ' + e.getMessage());
+        //}
     }
 
 
@@ -449,7 +449,7 @@ public with sharing class DMLOperations {
 
         List<Case> casesToInsert = new List<Case>();
 
-        try {
+        //try {
             for (Integer i = 0; i < numOfCases; i++) {
                 Case newCase = new Case();
                 newCase.AccountId = accountId;
@@ -459,12 +459,12 @@ public with sharing class DMLOperations {
             insert as user casesToInsert;
             delete as user casesToInsert;
 
-        } catch (DmlException de) {
-            System.debug('Error while inserting or deleting Cases: ' + de.getMessage());
+        //} catch (DmlException de) {
+            //System.debug('Error while inserting or deleting Cases: ' + de.getMessage());
 
-        } catch (Exception e) {
-            System.debug('Unexpected error in createAndDeleteCases: ' + e.getMessage());
-        }
+        //} catch (Exception e) {
+            //System.debug('Unexpected error in createAndDeleteCases: ' + e.getMessage());
+        //}
 
     }
 }
